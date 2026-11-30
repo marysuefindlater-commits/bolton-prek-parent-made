@@ -116,8 +116,23 @@ h1{
   margin-left:auto;font-size:12.5px;font-weight:700;color:#ffd9cf;
   font-variant-numeric:tabular-nums;letter-spacing:.04em;
 }
+/* The two header buttons sit in one row so the Spanish label, which is wider
+   than the English one, cannot push the refresh button off the edge. */
+.hdrbtns{position:absolute;top:26px;right:20px;display:flex;align-items:center;gap:8px}
+.refreshbtn{
+  flex:0 0 auto;width:34px;height:34px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--dusk-deep);background:var(--marigold);
+  border:0;border-radius:2px;cursor:pointer;
+}
+.refreshbtn svg{width:19px;height:19px;display:block}
+.refreshbtn:hover{background:#f4b533}
+.refreshbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.refreshbtn.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.refreshbtn.spin svg{animation:none;opacity:.5}}
 .langbtn{
-  position:absolute;top:26px;right:20px;
+  position:static;
   font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px;font-weight:700;
   letter-spacing:.03em;color:var(--dusk-deep);background:var(--marigold);
   border:0;border-radius:2px;padding:8px 13px;cursor:pointer;
@@ -456,7 +471,7 @@ body.searching #wearNotice,body.searching #notice,body.searching #actions{displa
    it does not match the copy that is running, reload once with a fresh URL,
    which is the only thing that reliably gets past the cache.
    publish.sh rewrites BUILD and version.txt together, so they always agree. */
-const BUILD = "2026-11-30T03:10Z";
+const BUILD = "2026-11-30T03:29Z";
 (function(){
   if(typeof fetch !== 'function') return;
   /* Only meaningful when served over the web. Opened as a local file the
@@ -472,10 +487,20 @@ const BUILD = "2026-11-30T03:10Z";
         if(!v) return;
         v=v.trim();
         if(!v || v===BUILD) return;
+        /* This guard exists to stop a reload loop, not to stop reloading.
+           It used to remember a version for the whole session, which wedged a
+           home-screen app on the old copy from the second relaunch onward: the
+           bare start_url came back from cache, the guard said "already done"
+           and nothing reloaded. It now only suppresses a repeat of the SAME
+           version inside 20 seconds, which is long enough to break a loop and
+           short enough that the next launch tries again. */
         let already=null;
         try{ already=sessionStorage.getItem('bolton-reloaded-for'); }catch(e){}
-        if(already===v) return;                 /* already tried, do not loop */
-        try{ sessionStorage.setItem('bolton-reloaded-for', v); }catch(e){}
+        if(already){
+          const bits=String(already).split('|');
+          if(bits[0]===v && (Date.now()-(+bits[1]||0))<20000) return;
+        }
+        try{ sessionStorage.setItem('bolton-reloaded-for', v+'|'+Date.now()); }catch(e){}
         location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash);
       })
       .catch(function(){ busy=false; });
@@ -489,7 +514,7 @@ const BUILD = "2026-11-30T03:10Z";
   addEventListener('pageshow', function(e){ if(e.persisted) check(); });
   /* tidy the ?v= back out of the address bar once we are on the new copy */
   try{
-    if(location.search.indexOf('v=')>=0 && history.replaceState)
+    if(/[?&](v|r)=/.test(location.search) && history.replaceState)
       history.replaceState({}, '', location.pathname+location.hash);
   }catch(e){}
 })();
@@ -502,7 +527,18 @@ const BUILD = "2026-11-30T03:10Z";
     <p class="eyebrow">Bolton Academy &middot; 2026-27</p>
     <h1>Bolton Pre-K</h1>
     <p class="sub" id="subLine">Type what you need. Made by a parent, not the school.</p>
-    <button id="langBtn" class="langbtn" type="button">Espa&ntilde;ol</button>
+    <div class="hdrbtns">
+      <button id="refreshBtn" class="refreshbtn" type="button" title="Refresh"
+              aria-label="Refresh this page">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor"
+                stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 4v5h-5" fill="none" stroke="currentColor"
+                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button id="langBtn" class="langbtn" type="button">Espa&ntilde;ol</button>
+    </div>
     <button class="install hidden" id="installBtn" type="button"></button>
     <div class="howto hidden" id="howto"></div>
     <div class="now" id="now">
@@ -1683,7 +1719,8 @@ function applyLang(){
   document.getElementById('foot2').innerHTML=U.footer2;
   document.getElementById('foot3').innerHTML=U.footer3;
   document.getElementById('foot4').innerHTML=U.footer4;
-  try{ drawFooterDate(); }catch(e){}   /* after, or this line would wipe it */
+  try{ drawFooterDate(); }catch(e){}
+  try{ labelRefresh(); }catch(e){}   /* after, or this line would wipe it */
   document.getElementById('langBtn').textContent = es?'English':'Espa\u00f1ol';
   render(document.getElementById('q').value);
   if(typeof drawChips==='function') drawChips();
@@ -1886,6 +1923,20 @@ function drawInstall(){
     ? '<span class="copy"><span class="tap">Toque aqui</span> para agregar este sitio como app en su telefono<small>Toma unos 10 segundos.</small></span>'
     : '<span class="copy"><span class="tap">Click here</span> to add this site as an app to your phone<small>Takes about 10 seconds.</small></span>');
   btn.classList.remove('hidden');
+}
+/* A home-screen app has no address bar and no pull to refresh, so this is
+   the only way to force a fresh copy by hand. The query string is what gets
+   past the cache; clearing the guard lets the automatic check run again. */
+document.getElementById('refreshBtn').addEventListener('click',function(){
+  this.classList.add('spin');
+  try{ sessionStorage.removeItem('bolton-reloaded-for'); }catch(e){}
+  location.replace(location.pathname+'?r='+Date.now()+location.hash);
+});
+function labelRefresh(){
+  const b=document.getElementById('refreshBtn'); if(!b) return;
+  const es=LANG==='es';
+  b.setAttribute('title', es?'Actualizar':'Refresh');
+  b.setAttribute('aria-label', es?'Actualizar esta pagina':'Refresh this page');
 }
 document.getElementById('installBtn').addEventListener('click',function(){
   if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; return; }

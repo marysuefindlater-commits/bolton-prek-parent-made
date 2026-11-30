@@ -157,6 +157,14 @@ if (LN_LIVE) {
 // ---- install button placement -----------------------------------------
 const hdr = html.slice(html.indexOf('<header>'), html.indexOf('</header>'));
 ok(hdr.includes('id="installBtn"'), 'install button sits inside the header');
+
+/* A home-screen app has no address bar, so these two are the only ways a
+   parent ever gets a newer copy. Both have broken before. */
+ok(hdr.includes('id="refreshBtn"'), 'refresh button sits inside the header');
+ok(/sessionStorage\.setItem\('bolton-reloaded-for', *v *\+ *'\|' *\+ *Date\.now\(\)\)/.test(html),
+   'reload guard is stamped with a time, so it cannot wedge the app forever');
+ok(/Date\.now\(\)-\(\+bits\[1\]\|\|0\)\)<20000/.test(html.replace(/\s/g, '')),
+   'reload guard only suppresses a repeat inside a short window');
 ok(hdr.indexOf('id="installBtn"') < hdr.indexOf('class="now"'), 'install button is above the live banner');
 ok(/\.install\{[\s\S]*?#DF982B/.test(html), 'install button uses the gold treatment');
 

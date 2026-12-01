@@ -18,7 +18,14 @@ const path = require('path');
 /* the page lives one level up, in the repo root */
 const FILE = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
-const TODAY = new Date().toISOString().slice(0,10);
+/* The page works out "today" from the reader's own clock, and its readers are
+   in Atlanta. These harnesses run in a UTC container, so a plain toISOString()
+   rolled over to tomorrow every evening after 7pm Eastern and reported that
+   day's own rows as past-dated. Ask for the date in the school's timezone. */
+const SCHOOL_TZ = 'America/New_York';
+const todayKey = () => new Intl.DateTimeFormat('en-CA',
+  { timeZone: SCHOOL_TZ, year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+const TODAY = todayKey();
 let fail = 0, warn = 0;
 const ok = (c, m) => { console.log((c ? '  ok    ' : '  FAIL  ') + m); if (!c) fail++; };
 const note = m => { console.log('  note  ' + m); warn++; };
@@ -64,20 +71,35 @@ const orphanEs = data.es.filter(t => !data.titles.includes(t));
 ok(orphanEs.length === 0, 'no leftover Spanish cards for deleted English ones'
    + (orphanEs.length ? ': ' + orphanEs.join(' | ') : ''));
 
-H('parent-teacher conferences are gone');
-ok(!/parent[- ]teacher conferenc|conferences continue|fall conferences|spring conferences/i.test(bodyText),
-   'no parent-teacher conference event is listed in English');
-const strayEn = (bodyText.match(/conferenc\w*/gi) || []);
-ok(strayEn.every(x => /impromptu conference/.test(bodyText)), 'the only remaining use of "conference" is the classroom-visiting note'
-   + (strayEn.length ? ' (' + strayEn.length + ' use)' : ''));
+/* These used to assert conferences had rolled off, which was right in the gap
+   between rounds and wrong the moment a new round was announced. Conferences
+   come back every term, so check whichever state the page is actually in. */
+H('parent-teacher conferences');
+const confLive = await p.evaluate((T) => {
+  const c = DATA.find(d => d.t === 'School calendar, PTA events and meetings');
+  const m = (c.h.match(/data-until='(\d{4}-\d\d-\d\d)'[^>]*>[^<]*<\/b><span><b>Parent teacher conferences/g) || []);
+  return /Parent teacher conferences/.test(c.h) && T <= '2026-12-09';
+}, TODAY);
+const calBoth = await p.evaluate(() => {
+  const c = DATA.find(d => d.t === 'School calendar, PTA events and meetings');
+  return { en: c.h, es: ES_CARDS[c.t].h };
+});
+if (confLive) {
+  ok(/Parent teacher conferences/.test(calBoth.en), 'the conference round is on the calendar in English');
+  ok(/Conferencias de padres/.test(calBoth.es), 'the conference round is on the calendar in Spanish');
+  ok(/signupgenius\.com\/go\/[A-Z0-9-]+-december/.test(calBoth.en)
+     && /signupgenius\.com\/go\/[A-Z0-9-]+-december/.test(calBoth.es),
+     'the sign-up sheet is linked in both languages');
+  ok(/parent[- ]teacher conferenc/i.test(bodyText), 'conferences show up in the rendered page');
+} else {
+  ok(!/parent[- ]teacher conferenc/i.test(bodyText),
+     'no conference round is listed, and none is current');
+  ok(!/conferencias de padres/i.test(calBoth.es), 'none listed in Spanish either');
+}
 await p.click('#langBtn'); await p.waitForTimeout(400);
 const esText = await p.$eval('body', e => e.innerText);
-ok(!/conferencias de padres|continuan las conferencias|conferencias de otono|conferencias de primavera/i.test(esText),
-   'no parent-teacher conference event is listed in Spanish');
-ok(!/conferenc/i.test(await p.evaluate(() => {
-     const c = DATA.find(d => d.t === 'School calendar, PTA events and meetings');
-     return c.h + ' ' + ES_CARDS[c.t].h; })),
-   'the calendar card mentions no conferences in either language');
+ok(confLive ? /conferencias de padres/i.test(esText) : !/conferencias de padres/i.test(esText),
+   'the Spanish page agrees with the English one about conferences');
 ok(errs.length === 0, 'still no JavaScript errors after switching language');
 await p.click('#langBtn'); await p.waitForTimeout(400);
 
@@ -88,13 +110,13 @@ const act = await p.evaluate(() => {
 });
 ok(!act.hidden, 'action box is showing');
 const btns = [...act.html.matchAll(/<a class="go([^"]*)" href="([^"]+)"/g)].map(m => ({ cls: m[1].trim(), href: m[2] }));
-const linked = await p.evaluate(() => ACTIONS.filter(a => a.link && new Date().toISOString().slice(0,10) <= a.until).length);
+const linked = await p.evaluate((T) => ACTIONS.filter(a => a.link && T <= a.until).length, TODAY);
 ok(btns.length === linked, 'every live item with a sign-up has a button (' + btns.length + '/' + linked + ')');
 btns.forEach(x => console.log('        ' + (x.cls || 'default') + '  ' + x.href));
-const appleLive = await p.evaluate(() => ACTIONS.some(a => /Apple Day/.test(a.t.en) && new Date().toISOString().slice(0,10) <= a.until));
+const appleLive = await p.evaluate((T) => ACTIONS.some(a => /Apple Day/.test(a.t.en) && T <= a.until), TODAY);
 ok(!appleLive || btns.some(x => x.cls === 'go-green' && /66633689-its/.test(x.href)),
    appleLive ? 'Apple Day button is green and points at the apple sign-up' : 'Apple Day has expired, so no button expected');
-const fairLive = await p.evaluate(() => ACTIONS.some(a => /Book Fair/.test(a.t.en) && new Date().toISOString().slice(0,10) <= a.until));
+const fairLive = await p.evaluate((T) => ACTIONS.some(a => /Book Fair/.test(a.t.en) && T <= a.until), TODAY);
 ok(!fairLive || btns.some(x => /bookfairs\.scholastic\.com/.test(x.href)),
    fairLive ? 'Book Fair eWallet button is in the box' : 'Book Fair has passed, so no button expected');
 ok(/class='garland'|class="garland"/.test(act.html), 'the apple and pencil garland is across the top');
@@ -113,7 +135,7 @@ const order = await p.evaluate(() => {
 ok(order.searchAbove, 'the search bar sits above the action box');
 ok(order.sticky === 'sticky', 'the search bar is sticky');
 const rows = (act.html.match(/<details/g) || []).length;
-const liveN = await p.evaluate(() => ACTIONS.filter(a => new Date().toISOString().slice(0,10) <= a.until).length);
+const liveN = await p.evaluate((T) => ACTIONS.filter(a => T <= a.until).length, TODAY);
 ok(rows === liveN && rows > 0, 'every live item is a collapsible row (' + rows + '/' + liveN + ')');
 ok(!/<details(?! open)/.test(act.html), 'every row starts open, so no button is hidden');
 ok((act.html.match(/class="badge"/g) || []).length === rows, 'every row has a circular badge');
@@ -128,12 +150,12 @@ ok(btnPlacement.length === 0 || btnPlacement.every(b => b.inBody && b.sameRowAsI
    btnPlacement.length + ' button(s), each inside its own event');
 ok(!/class="band"/.test(act.html), 'the old shared button band is gone');
 /* Soonest deadline first. */
-const whens = await p.evaluate(() => {
-  const live = ACTIONS.filter(a => new Date().toISOString().slice(0,10) <= a.until);
+const whens = await p.evaluate((T) => {
+  const live = ACTIONS.filter(a => T <= a.until);
   const shown = [...document.querySelectorAll('#actions .ttl')].map(e => e.textContent.trim());
   const byDate = live.slice().sort((a,b) => a.until < b.until ? -1 : 1).map(a => a.t.en);
   return { shown, byDate };
-});
+}, TODAY);
 ok(JSON.stringify(whens.shown) === JSON.stringify(whens.byDate),
    'action items run soonest first');
 await p.evaluate(() => { const d=document.querySelectorAll('#actions details'); if(d[0]) d[0].open = true; });

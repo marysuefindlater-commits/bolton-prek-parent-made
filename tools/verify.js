@@ -68,7 +68,14 @@ try {
 
 const { DATA, ES_CARDS, ACTIONS, collectEvents } = scope;
 // Apple Day was a one-off in October; these checks only apply while it is live
-const TODAY_K = new Date().toISOString().slice(0,10);
+/* The page works out "today" from the reader's own clock, and its readers are
+   in Atlanta. These harnesses run in a UTC container, so a plain toISOString()
+   rolled over to tomorrow every evening after 7pm Eastern and reported that
+   day's own rows as past-dated. Ask for the date in the school's timezone. */
+const SCHOOL_TZ = 'America/New_York';
+const todayKey = () => new Intl.DateTimeFormat('en-CA',
+  { timeZone: SCHOOL_TZ, year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+const TODAY_K = todayKey();
 const APPLE_LIVE = ACTIONS.some(a => /Apple Day/.test(a.t.en) && TODAY_K <= a.until);
 if (!APPLE_LIVE) console.log('  note   Apple Day has passed, so its checks are skipped');
 
@@ -132,7 +139,7 @@ ok(rEN.length === rES.length, 'calendar row count matches EN/ES (' + rEN.length 
 let sorted = true;
 for (let i = 1; i < rEN.length; i++) if (rEN[i].start < rEN[i-1].start) { sorted = false; console.log('      out of order: ' + rEN[i-1].label + ' before ' + rEN[i].label); }
 ok(sorted, 'calendar rows are in chronological order');
-const today = new Date().toISOString().slice(0,10);
+const today = todayKey();
 const past = rEN.filter(r => r.until < today);
 ok(past.length === 0, 'no past-dated rows left' + (past.length ? ': ' + past.map(p=>p.label).join(', ') : ''));
 if (APPLE_LIVE) ok(rEN.some(r => /Oct 19-21/.test(r.label)), 'Oct 19-21 apple drop-off row is on the calendar');

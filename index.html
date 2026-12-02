@@ -365,7 +365,15 @@ header .wrap{position:relative}
   background:none;border:0;color:var(--dusk);cursor:pointer;padding:0;text-decoration:underline;
 }
 #sbTop{height:1px;margin:0;padding:0}
-.searchbar{position:sticky;top:0;z-index:10;background:var(--parchment);padding:18px 20px 12px;margin:0 -20px}
+/* The wrapper reserves the bar's full height, so the bar can collapse when
+   it pins without changing the height of the document above the reader.
+   While it was sticky and in flow, that collapse removed 132px, the browser
+   re-anchored the scroll to compensate, the marker came back into view and
+   the bar un-pinned, over and over: the page juddered under the thumb.
+   --sbh is written from script, from the bar's own natural height. */
+#sbWrap{min-height:var(--sbh,0px)}
+.searchbar{position:static;z-index:10;background:var(--parchment);padding:18px 20px 12px;margin:0 -20px}
+.searchbar.stuck{position:fixed;top:0;left:0;right:0;margin:0;padding-left:20px;padding-right:20px}
 .searchbar.stuck{box-shadow:0 6px 18px -12px rgba(22,48,74,.5)}
 /* once it pins, shrink to just the box. The chips would otherwise cover a
    quarter of the screen for the whole scroll. They come back at the top. */
@@ -471,7 +479,7 @@ body.searching #wearNotice,body.searching #notice,body.searching #actions{displa
    it does not match the copy that is running, reload once with a fresh URL,
    which is the only thing that reliably gets past the cache.
    publish.sh rewrites BUILD and version.txt together, so they always agree. */
-const BUILD = "2026-12-02T00:51Z";
+const BUILD = "2026-12-02T00:56Z";
 (function(){
   if(typeof fetch !== 'function') return;
   /* Only meaningful when served over the web. Opened as a local file the
@@ -558,11 +566,13 @@ const BUILD = "2026-12-02T00:51Z";
 <div class="wrap">
 
   <div id="sbTop" aria-hidden="true"></div>
+  <div id="sbWrap">
   <div class="searchbar" id="searchbar">
     <label for="q" class="hidden">Search</label>
     <input type="search" id="q" placeholder="drop off, sick, supplies, calendar, who do I email..." autocomplete="off">
     <div class="chips" id="chips"></div>
     <p class="count" id="count"></p>
+  </div>
   </div>
 
   <p class="notice wearday hidden" id="wearNotice"></p>
@@ -2088,6 +2098,18 @@ const sb=document.getElementById('searchbar');
    Measuring on every scroll event forced a layout each frame, and because
    collapsing the bar changes its own height, the test could flip on and off
    around the threshold and judder. The marker never moves, so it cannot. */
+const sbWrap=document.getElementById('sbWrap');
+/* Record the bar's natural height whenever it is not pinned, so the wrapper
+   always reserves the right amount. The chips rewrap when the language
+   changes or the phone turns, so this cannot be measured just once. */
+function reserveBar(){
+  if(!sb.classList.contains('stuck'))
+    sbWrap.style.setProperty('--sbh', sb.getBoundingClientRect().height+'px');
+}
+reserveBar();
+if('ResizeObserver' in window){ new ResizeObserver(reserveBar).observe(sb); }
+else { addEventListener('resize', reserveBar); }
+
 if('IntersectionObserver' in window){
   const mark=document.getElementById('sbTop');
   new IntersectionObserver(function(es){

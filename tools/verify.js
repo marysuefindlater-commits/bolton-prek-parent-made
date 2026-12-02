@@ -34,7 +34,12 @@ function el(id) {
                  contains(c){return this._s.has(c)}, toggle(c){this._s.has(c)?this._s.delete(c):this._s.add(c)} },
     appendChild(){}, addEventListener(){}, removeAttribute(){}, setAttribute(){},
     getAttribute(){return null}, querySelectorAll(){return []}, querySelector(){return el('x')},
-    remove(){}, focus(){}, scrollIntoView(){}, closest(){return null}, dataset:{}
+    remove(){}, focus(){}, scrollIntoView(){}, closest(){return null}, dataset:{},
+    /* The search bar measures itself to work out how much space its wrapper
+       should reserve. There is no layout here, so hand back zeros: this
+       harness checks that the script runs, the browser audit checks the
+       geometry. */
+    getBoundingClientRect(){ return {top:0,left:0,right:0,bottom:0,width:0,height:0,x:0,y:0}; }
   };
   return store[id];
 }

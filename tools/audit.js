@@ -133,7 +133,43 @@ const order = await p.evaluate(() => {
   return { searchAbove: sb.top < ac.top, sticky: getComputedStyle(document.getElementById('searchbar')).position };
 });
 ok(order.searchAbove, 'the search bar sits above the action box');
-ok(order.sticky === 'sticky', 'the search bar is sticky');
+
+/* The bar pins by going out of flow, with #sbWrap holding its place. It used
+   to be position:sticky and collapse 216px -> 84px while still in flow, which
+   removed 132px of document above the reader; the browser re-anchored the
+   scroll, that pushed the marker back into view, the bar expanded again, and
+   the page bounced under the thumb. Scroll past it and count. */
+const pin = await p.evaluate(async () => {
+  const sb = document.getElementById('searchbar');
+  const wrap = document.getElementById('sbWrap');
+  if (!wrap) return { noWrap: true };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const barTop = sb.getBoundingClientRect().top + scrollY;
+  scrollTo(0, 0); await sleep(120);
+  const docBefore = document.body.scrollHeight;
+  let flips = 0, last = sb.classList.contains('stuck');
+  const obs = new MutationObserver(() => {
+    const now = sb.classList.contains('stuck');
+    if (now !== last) { flips++; last = now; }
+  });
+  obs.observe(sb, { attributes: true, attributeFilter: ['class'] });
+  for (let y = barTop - 60; y <= barTop + 140; y += 6) { scrollTo(0, y); await sleep(28); }
+  await sleep(200);
+  obs.disconnect();
+  const docAfter = document.body.scrollHeight;
+  return { flips, docBefore, docAfter, stuck: sb.classList.contains('stuck'),
+           wrapH: Math.round(wrap.getBoundingClientRect().height) };
+});
+ok(!pin.noWrap, 'the search bar has a wrapper holding its place in the flow');
+if (!pin.noWrap) {
+  ok(pin.flips <= 2, 'the bar pins once while scrolling past it, it does not judder (' + pin.flips + ' flips)');
+  ok(pin.docBefore === pin.docAfter,
+     'pinning the bar does not change the page height (' + pin.docBefore + ' -> ' + pin.docAfter + ')');
+  ok(pin.stuck, 'the bar is pinned once you are past it');
+  ok(pin.wrapH > 100, 'the wrapper still reserves the bar\'s height while it is pinned (' + pin.wrapH + 'px)');
+}
+await p.evaluate(() => scrollTo(0, 0));
+await p.waitForTimeout(150);
 const rows = (act.html.match(/<details/g) || []).length;
 const liveN = await p.evaluate((T) => ACTIONS.filter(a => T <= a.until).length, TODAY);
 ok(rows === liveN && rows > 0, 'every live item is a collapsible row (' + rows + '/' + liveN + ')');

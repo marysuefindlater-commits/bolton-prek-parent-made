@@ -288,6 +288,7 @@ header .wrap{position:relative}
 .actions .band .wall{display:none}
 .actions .band .inner{position:relative;display:flex;flex-direction:column;gap:11px}
 .actions .body .go{margin-top:14px}
+.actions .body p.foot{margin:12px 2px 0;font-size:15px;line-height:1.45;color:#4A5B74}
 .actions .go{
   display:flex;align-items:center;gap:12px;
   background:#233071;color:#fff;text-decoration:none;
@@ -479,7 +480,7 @@ body.searching #wearNotice,body.searching #notice,body.searching #actions{displa
    it does not match the copy that is running, reload once with a fresh URL,
    which is the only thing that reliably gets past the cache.
    publish.sh rewrites BUILD and version.txt together, so they always agree. */
-const BUILD = "2026-12-02T00:56Z";
+const BUILD = "2026-12-03T01:17Z";
 (function(){
   if(typeof fetch !== 'function') return;
   /* Only meaningful when served over the web. Opened as a local file the
@@ -791,6 +792,8 @@ const DATA = [
 {s:"Rules people get wrong",cat:"note",t:"Visiting the school or observing the classroom",k:"visit visitor observe observation classroom badge sign in id appointment",
  h:"Enter through the main office, show ID, sign in through the visitor system, wear a badge. <b>No classroom visits without an appointment.</b><p><b>Parents, family, and friends are not allowed to join students for lunch.</b></p><p>To observe instruction, request it from administration <b>24 hours ahead</b> with a reason. Capped at <b>30 minutes</b>, a staff member may sit in, and no recording, photographing, or interacting with students.</p>"},
 
+{s:"The day",cat:"note",t:"How many children are in the class?",k:"how many kids children class size classmates students count twenty 20 treats valentines cupcakes party snack whole class",
+ h:"<b>20.</b><p>Worth knowing any time you are sending in something for everyone: treats, valentines, birthday snacks, party favours.</p>",v:"Dec 2, 2026"},
 {s:"What to bring",cat:"note",t:"Who is Sparkles, the classroom elf?",k:"elf sparkles treat treats donate donation goodie surprise december magic signup sign up",
  h:"<b>Sparkles is the Pre-K classroom elf, and arrived on December 1.</b><p>Each day until the break, Sparkles leaves a small surprise or treat for the class.</p><p>Mrs. Henderson put up a sheet for families who want to donate a treat for Sparkles to leave behind. <b>It is optional.</b> The teacher asks that it stays a secret from the children.</p><p><a href='https://www.signupgenius.com/go/10C084DA8AC28A5FDC61-67963328-elfmagic'>Sign-up sheet</a></p>",v:"Dec 1, 2026",exp:"2026-12-19"},
 {s:"Dates",cat:"deadline",t:"When are parent teacher conferences?",k:"conference conferences parent teacher meeting slot sign up signup december report progress",
@@ -1027,6 +1030,8 @@ h:"Necesita el <b>registro anual de voluntarios de APS</b>, que incluye verifica
 "Visiting the school or observing the classroom":{t:"Visitar la escuela u observar el salon",
 h:"Entre por la oficina principal, muestre identificacion, registrese en el sistema de visitantes y use el gafete. <b>No se permiten visitas al salon sin cita.</b><p><b>Padres, familiares y amigos no pueden acompanar a los estudiantes durante el almuerzo.</b></p><p>Para observar la instruccion, pida permiso a la administracion con <b>24 horas de anticipacion</b> y un motivo. Maximo <b>30 minutos</b>, puede acompanarlo un miembro del personal, y no se permite grabar, fotografiar ni interactuar con los estudiantes.</p>"},
 
+"How many children are in the class?":{t:"Cuantos ninos hay en la clase?",
+h:"<b>20.</b><p>Conviene saberlo cuando usted manda algo para todos: regalitos, tarjetas de San Valentin, meriendas de cumpleanos, recuerdos de fiesta.</p>"},
 "Who is Sparkles, the classroom elf?":{t:"Quien es Sparkles, el duende del salon?",
 h:"<b>Sparkles es el duende del salon de Pre-K y llego el 1 de diciembre.</b><p>Cada dia hasta el receso, Sparkles deja una pequena sorpresa o un regalito para la clase.</p><p>La maestra Henderson puso una hoja para las familias que quieran donar un regalito para que Sparkles lo deje. <b>Es opcional.</b> La maestra pide que siga siendo un secreto para los ninos.</p><p><a href='https://www.signupgenius.com/go/10C084DA8AC28A5FDC61-67963328-elfmagic'>Hoja de inscripcion</a></p>"},
 "When are parent teacher conferences?":{t:"Cuando son las conferencias de padres y maestros?",
@@ -1128,6 +1133,8 @@ const ACTIONS = [
     need:null, tail:null,
     link:"https://www.signupgenius.com/go/10C084DA8AC28A5FDC61-67963328-elfmagic",
     cta:{en:"See the sheet", es:"Ver la hoja"},
+    foot:{en:"<b>There are 20 children in the class</b>, if you are working out how many to bring.",
+          es:"<b>Hay 20 ninos en la clase</b>, por si esta calculando cuantos llevar."},
     tone:"blue", icon:"book", badge:"gift"
   },
   {
@@ -1284,6 +1291,9 @@ function drawActions(){
       html += '<a class="go'+tone+'" href="'+a.link+'" target="_blank" rel="noopener">'
             + bico + '<span>' + L(a.cta) + '</span>' + A_ARROW + '</a>';
     }
+    /* tail goes above the button; this goes below it, for the thing you want
+       read on the way out, like how many to buy. */
+    if(a.foot) html += '<p class="foot">'+L(a.foot)+'</p>';
     html += '</div></details>';
   });
   html += '</div>';

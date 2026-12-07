@@ -111,9 +111,15 @@ ok(!MJ_LIVE || (sec && /soaringowlsfoundation/.test(sec.innerHTML)),
    MJ_LIVE ? 'Mahjong Night is in the action box with its ticket link'
            : 'Mahjong Night is not live, so none expected');
 ok(sec && !sec.classList.contains('hidden'), 'action box is visible today');
-ok(sec && /class=.garland/.test(sec.innerHTML) && /class=.mark/.test(sec.innerHTML)
+/* The corner mark is gone: the banner carries the heading itself now, and a
+   badge sitting on top of a bordered full-width banner just fought with it. */
+ok(sec && /class=.garland/.test(sec.innerHTML)
    && (sec.innerHTML.match(/class="badge"/g)||[]).length === (sec.innerHTML.match(/<details/g)||[]).length,
-   'garland, corner apple and one badge per item are all present');
+   'the banner is there and every item has its badge');
+ok(sec && !/__T1__|__T2__/.test(sec.innerHTML),
+   'the banner wording was filled in, not left as placeholders');
+ok(sec && /<h2 class="vh"/.test(sec.innerHTML),
+   'the heading still exists for screen readers, even though it is drawn in the banner');
 
 // ---- 4. the sign-up link appears in the markup as a real anchor -------
 ok(!anyLink || /<a class="go[^"]*" href="https:/.test(sec.innerHTML),

@@ -50,14 +50,22 @@ def prune_map(name):
     lines = [l for l in inner.split("\n") if l.strip()]
     if not lines:
         print("  %s: already empty" % name); return
-    keep, dropped = [], 0
+    # Comment lines are not entries: they carry no date, and joining them with
+    # commas like entries produces "*/," and a syntax error. Hold them aside
+    # and put them back above the entries.
+    notes, keep, dropped = [], [], 0
     for l in lines:
+        t = l.strip()
+        if t.startswith(("/*", "*", "//")) or t.endswith("*/") and not re.search(r"\d{4}-\d{2}-\d{2}", t):
+            notes.append(l.rstrip()); continue
         d = re.findall(r"\d{4}-\d{2}-\d{2}", l)
         end = d[-1] if d else None          # a range is judged by its last date
         if end and end < TODAY:
             dropped += 1; continue
         keep.append(l.rstrip().rstrip(","))
-    body = ("\n" + ",\n".join(keep) + "\n") if keep else "\n"
+    body = "\n"
+    if notes: body += "\n".join(notes) + "\n"
+    if keep:  body += ",\n".join(keep) + "\n"
     s = s[:o + 1] + body + s[c:]
     print("  %s: %d removed, %d kept" % (name, dropped, len(keep)))
 

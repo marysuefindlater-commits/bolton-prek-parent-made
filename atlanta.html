@@ -203,7 +203,7 @@
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>
-const BUILD = "2026-12-21T12:23Z";
+const BUILD = "2026-12-21T12:33Z";
 (function(){
   if(typeof fetch !== 'function') return;
   if(location.protocol !== 'http:' && location.protocol !== 'https:') return;
@@ -339,7 +339,7 @@ const P = [
  {i:"highnoon",n:"High Noon Brunchery",a:"North & northwest",t:"All-pink brunch room, Peachtree Rd",lat:33.8165436,lng:-84.3896626,g:"ChIJQ69FEr0n9YgRgFn_CIi_XPk",w:"https://www.highnoonbrunchery.com/",f:"Reservations basically required",h:["8am\u20134pm","8am\u20134pm","8am\u20134pm","8am\u20134pm","8am\u20134pm","8am\u20134pm","8am\u20134pm"]},
  {i:"gardenroom",n:"The Garden Room",a:"North & northwest",t:"Cherry blossom cocktail lounge, Buckhead",lat:33.8398483,lng:-84.3826334,g:"ChIJIxjn9p4F9YgRrCpi4OZ4aXU",w:"https://thegardenroomatlanta.com/",f:"Stunning room, 3.7 stars, pricey",h:["Closed","Closed","5\u201311pm","5\u201311pm","3pm\u201312am","3pm\u201312am","11am\u20133pm"]},
  {i:"ybar",n:"Y BAR e Ristorante",a:"North & northwest",t:"Italian aperitivo bar and small plates, Buckhead",lat:33.8387551,lng:-84.3801772,g:"ChIJ0XDfEgAF9YgRGGjyx2vuxYk",w:"",f:"Evenings only. Closed Sun\u2013Mon. Cacio e burro and the mini meatball subs.",h:["Closed","5pm\u201312am","5pm\u201312am","5pm\u201312am","5pm\u20131am","5pm\u20131am","Closed"]},
- {i:"kskin",n:"Kskin Express Facial",a:"North & northwest",t:"Korean express facial, Sandy Springs",lat:33.9171678,lng:-84.3802498,g:"ChIJ57J3yxcP9YgRZx-pii0yvpg",w:"https://kskinfacial.com/usa/",ig:"kskinfacial.us",f:"$35 first-timer with code GLOWUP",h:["10am\u20137pm","10am\u20137pm","10am\u20137pm","10am\u20137pm","10am\u20137pm","10am\u20137pm","11am\u20136pm"]},
+ {i:"kskin",n:"Kskin Express Facial",a:"North & northwest",t:"Korean express facial, Sandy Springs",lat:33.9171678,lng:-84.3802498,g:"ChIJ57J3yxcP9YgRZx-pii0yvpg",w:"https://kskinfacial.com/usa/",ig:"kskinfacial.us",k:"do",f:"$35 first-timer with code GLOWUP",h:["10am\u20137pm","10am\u20137pm","10am\u20137pm","10am\u20137pm","10am\u20137pm","10am\u20137pm","11am\u20136pm"]},
  {i:"sunnyside",n:"Sunnyside Pizzeria",a:"North & northwest",t:"Wood-fired pizza, Sandy Springs",lat:33.9248114,lng:-84.3837303,g:"ChIJkwDnaSwP9YgRU-hSwJmK6JY",w:"",f:"Weekends only. Small room, reserve.",h:["Closed","Closed","Closed","Closed","Closed","12\u20139:30pm","12\u20139pm"]},
  {i:"arabiancafe",n:"Arabian Cafe & Cocktails",a:"North & northwest",t:"Mediterranean and hookah, Sandy Springs",lat:33.9832171,lng:-84.348793,g:"ChIJTfN4UP4L9YgRKaI-02pvwi4",w:"",f:"Very new, only 8 reviews so far",h:["Closed","12pm\u201312am","12pm\u201312am","12pm\u201312am","12pm\u201312am","12pm\u201312am","11am\u201311pm"]},
  {i:"baramaya",n:"Bar Amaya",a:"North & northwest",t:"Mediterranean plates, hookah, late, Marietta",lat:33.9386463,lng:-84.505953,g:"ChIJRzcaxQER9YgRfdcp9m_pNnk",w:"",f:"Octopus and lamb chops",h:["4pm\u20131am","4pm\u20131am","4pm\u20131am","4pm\u20131am","4pm\u20133am","4pm\u20133am","4pm\u20132am"]},
@@ -372,32 +372,38 @@ const P = [
  {i:"overstory",n:"Overstory Rooftop Bar",a:"Northeast suburbs",t:"Rooftop bar, Sugarloaf, Duluth",lat:33.9905758,lng:-84.0934259,g:"ChIJabmb96e99YgRHjr6vj-X6SQ",w:"",f:"Great views, service runs slow. 3.7 stars.",h:["4\u201311pm","4\u201311pm","4\u201311pm","4\u201311pm","4pm\u201312am","11am\u20132pm, 4pm\u201312am","11am\u20132pm, 4\u201310pm"]},
  {i:"hansel",n:"Hansel & Gretel Bakery Cafe",a:"Northeast suburbs",t:"Korean pastries, Duluth",lat:33.999777,lng:-84.1694363,g:"ChIJAfxbSWqj9YgRbxzv74WA5ck",w:"https://hanselgretelbakerycafe.com/",ig:"hanselgretel.bakery",f:"Quieter than the Pleasant Hill location",h:["9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139:30pm","9:30am\u20139pm"]},
  {i:"fadefacet",n:"Fade + Facet",a:"Northeast suburbs",t:"Caribbean-soul restaurant and neon lounge",lat:34.0032561,lng:-84.1716711,g:"ChIJuUeZcL2j9YgRreiqZyhUips",w:"https://www.fadeandfacet.com/",f:"Watch the auto-gratuity",h:["Closed","Closed","6\u201311pm","6\u201311pm","6pm\u20132am","6pm\u20132am","12\u20135pm, 6\u201310pm"]},
- {i:"daiso",n:"Daiso",a:"Northeast suburbs",t:"Japanese variety store, Alpharetta",lat:34.0490179,lng:-84.2226512,g:"ChIJ_Z_8Y1Of9YgR6uY2J1taalc",w:"https://daisous.com/",f:"Most items under $3. No public restroom.",h:["9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139pm","10am\u20138pm"]},
+ {i:"daiso",n:"Daiso",a:"Northeast suburbs",t:"Japanese variety store, Alpharetta",lat:34.0490179,lng:-84.2226512,g:"ChIJ_Z_8Y1Of9YgR6uY2J1taalc",w:"https://daisous.com/",k:"do",f:"Most items under $3. No public restroom.",h:["9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139pm","9am\u20139pm","10am\u20138pm"]},
  {i:"bloomroom",n:"Bloom Room Social",a:"Northeast suburbs",t:"Cherry blossom brunch, Suwanee",lat:34.0555961,lng:-84.0661296,g:"ChIJ3ZaXHcaX9YgRGJXi2umEwqY",w:"https://bloomroomsocial.com/",f:"Weekend waits run 40 min",h:["8am\u201310pm","8am\u201310pm","8am\u201310pm","8am\u201310pm","8am\u201312am","8am\u201312am","8am\u201310pm"]},
 
  {i:"hungrystation",n:"Hungry Station",a:"South of the city",t:"Revolving sushi with train delivery",lat:33.4621966,lng:-84.2179553,g:"ChIJq4agcgtZ9IgR7jvQ9dwNm4o",w:"https://www.hs-revolvingsushiramenandmongoliangrill.com/",f:"McDonough, ~40 min south. Reserve on busy days.",h:["11am\u201310pm","11am\u201310pm","11am\u201310pm","11am\u201310pm","11am\u201311pm","11am\u201311pm","11am\u201310pm"]},
 
  {i:"ikara",n:"IKARA",a:"Midtown",t:"Indian fine dining, 9-course tasting menu",lat:33.7918022,lng:-84.3978206,g:"ChIJRXXkHAAF9YgRUAhB-D3LTFo",w:"",f:"Halal. Inside the Twelve Midtown hotel at Atlantic Station, valet parking. The tasting room is booked separately from the dining room.",h:["11:30am\u20132:30pm, 5:30\u201311pm","11:30am\u20132:30pm, 5:30\u201311pm","11:30am\u20132:30pm, 5:30\u201311pm","11:30am\u20132:30pm, 5:30\u201311pm","11:30am\u20132:30pm, 5:30\u201311pm","11:30am\u20132:30pm, 5:30\u201311pm","11:30am\u20132:30pm, 5:30\u201311pm"]},
 
- {i:"longstory",n:"Long Story Books",a:"Intown east & south",t:"Bookstore and caf\u00e9 in a historic Inman Park house",lat:33.7544784,lng:-84.3638589,g:"ChIJH1uB3HcD9YgRTVu09dmayM8",w:"",f:"Children's room has a dollhouse built into the fireplace, so it is an easy win with a little one. Upstairs has skylights and window seats. Closed Dec 25.",h:["8am\u20137pm","8am\u20137pm","8am\u20137pm","8am\u20137pm","8am\u20137pm","8am\u20137pm","8am\u20135pm"]},
+ {i:"longstory",n:"Long Story Books",a:"Intown east & south",t:"Bookstore and caf\u00e9 in a historic Inman Park house",lat:33.7544784,lng:-84.3638589,g:"ChIJH1uB3HcD9YgRTVu09dmayM8",w:"",k:"do",f:"Children's room has a dollhouse built into the fireplace, so it is an easy win with a little one. Upstairs has skylights and window seats. Closed Dec 25.",h:["8am\u20137pm","8am\u20137pm","8am\u20137pm","8am\u20137pm","8am\u20137pm","8am\u20137pm","8am\u20135pm"]},
 
  {i:"midi",n:"Midi",a:"Intown east & south",t:"Sandwich shop, Candler Park",lat:33.7647324,lng:-84.3336551,g:"ChIJ--l5ewAH9YgRkie0ZG3BG0o",w:"",f:"Closed Mon and Tue. Sandwiches run $15\u201318 and sides are extra. Soft serve too.",h:["Closed","Closed","11am\u20137pm","11am\u20137pm","11am\u20137pm","11am\u20137pm","11am\u20137pm"]},
 
  {i:"hongkongstar",n:"Hong Kong Star & Wine Bar",a:"North & northwest",t:"Cantonese, kitchen open till 12:30am",lat:33.9660399,lng:-84.4146518,g:"ChIJ4e7c0L0N9YgRaeMAeVuNYrc",w:"",f:"Marietta, with a Midtown location on the way. Black pepper filet and shrimp wonton soup are the picks.",h:["11am\u201312:30am","11am\u201312:30am","11am\u201312:30am","11am\u201312:30am","11am\u201312:30am","11am\u201312:30am","11am\u201312:30am"]},
 
- {i:"christkindlroswell",n:"Christkindl Market at Bulloch Hall",a:"North & northwest",t:"German Christmas market on a historic Roswell estate",lat:34.0152207,lng:-84.3676785,g:"ChIJpSqTRLAM9YgR-aBVh_c9pos",w:"",f:"Seasonal. Runs through Dec 23, 2026. Check the Bulloch Hall site for this year's hours before driving out.",h:null},
+ {i:"christkindlroswell",n:"Christkindl Market at Bulloch Hall",a:"North & northwest",t:"German Christmas market on a historic Roswell estate",lat:34.0152207,lng:-84.3676785,g:"ChIJpSqTRLAM9YgR-aBVh_c9pos",w:"",k:"do",f:"Seasonal. Runs through Dec 23, 2026. Check the Bulloch Hall site for this year's hours before driving out.",h:null},
 
  {i:"desitadka",n:"Desi Tadka",a:"Northeast suburbs",t:"Indian, weekend brunch buffet",lat:34.0512979,lng:-84.2246643,g:"ChIJ3ViOfPCf9YgRTMwl0HAaNXI",w:"",f:"Johns Creek. Closed Tue and Wed. The weekend buffet is the draw and it is good value.",h:["12\u20139:30pm","Closed","Closed","12\u20139:30pm","12\u20139:30pm","12\u201310pm","12\u20139:30pm"]},
 
  {i:"golestan",n:"Golestan",a:"Northeast suburbs",t:"Persian, The Forum Peachtree Corners",lat:33.9799455,lng:-84.2173619,g:"ChIJOdRqazyh9YgRtu4WZ6ncqQg",w:"",f:"From the family behind El Valle in Midtown. 4.8 stars. Tahdig, koobideh and the joojeh kabab.",h:["11:30am\u201310pm","11:30am\u201310pm","11:30am\u201310pm","11:30am\u201310pm","11:30am\u201311pm","11:30am\u201311pm","11:30am\u201310pm"]},
 
- {i:"christkindl",n:"Atlanta Christkindl Market",a:"Northeast suburbs",t:"German Christmas market on the Lawrenceville Lawn",lat:33.9545056,lng:-83.9868085,g:"ChIJlRDp5fC-9YgRhqx777TjWUk",w:"",f:"Seasonal, and this is the last week. Final day is Christmas Eve, Dec 24, 11am\u20134pm. Free admission and free parking. Santa photos, German food and gl\u00fchwein.",h:["11am\u20139pm","11am\u20139pm","11am\u20139pm","11am\u20134pm","11am\u20139pm","11am\u20139pm","11am\u20138pm"]},
+ {i:"christkindl",n:"Atlanta Christkindl Market",a:"Northeast suburbs",t:"German Christmas market on the Lawrenceville Lawn",lat:33.9545056,lng:-83.9868085,g:"ChIJlRDp5fC-9YgRhqx777TjWUk",w:"",k:"do",f:"Seasonal, and this is the last week. Final day is Christmas Eve, Dec 24, 11am\u20134pm. Free admission and free parking. Santa photos, German food and gl\u00fchwein.",h:["11am\u20139pm","11am\u20139pm","11am\u20139pm","11am\u20134pm","11am\u20139pm","11am\u20139pm","11am\u20138pm"]},
 
- {i:"goodplacefarm",n:"The Good Place Farm",a:"South of the city",t:"Highland cow cuddling and farm tours",lat:33.5452003,lng:-84.7808006,g:"ChIJr_0MDQDR9IgRH7OZoLZ3yfU",w:"",f:"Chattahoochee Hills, about 45 min southwest. Book ahead. Brushes and bandanas for the mini coos, plus donkeys, goats, peacocks and turkeys. Best thing on this list for a 4-year-old.",h:["9am\u20136pm","9am\u20136pm","9am\u20136pm","9am\u20136pm","9am\u20136pm","9am\u20136pm","9am\u20136pm"]},
+ {i:"goodplacefarm",n:"The Good Place Farm",a:"South of the city",t:"Highland cow cuddling and farm tours",lat:33.5452003,lng:-84.7808006,g:"ChIJr_0MDQDR9IgRH7OZoLZ3yfU",w:"",k:"do",f:"Chattahoochee Hills, about 45 min southwest. Book ahead. Brushes and bandanas for the mini coos, plus donkeys, goats, peacocks and turkeys. Best thing on this list for a 4-year-old.",h:["9am\u20136pm","9am\u20136pm","9am\u20136pm","9am\u20136pm","9am\u20136pm","9am\u20136pm","9am\u20136pm"]},
 
  {i:"ela",n:"Ela",a:"Intown east & south",t:"Mezze and spirits, Virginia-Highland",lat:33.7869124,lng:-84.3554583,g:"ChIJo6p8EicE9YgRnFHNXv-MBQI",w:"",f:"Wednesday is mid-week mezze: every plate $4 (hummus, Persian labneh, smoked eggplant dip, spiced pickles, cauliflower falafel, Greek fries, Moroccan hot chicken) and bottles are half off. The whole mezze menu plus a bottle came to under $100 for two. 4.8 stars. Closed Dec 25.",h:["4\u20139:30pm","4\u20139:30pm","4\u20139:30pm","4\u20139:30pm","4\u201310pm","11am\u201310pm","11am\u20139pm"]},
 
- {i:"seventhhouse",n:"7th House",a:"Downtown",t:"Cocktail lounge, tarot readings and caviar bumps",lat:33.7401887,lng:-84.4088217,g:"ChIJXe3FOKID9YgRKBaOrHSLYiw",w:"",f:"Northside Dr SW. Closed Mon and Sun. Wednesday is steak night. Bartenders write a poem for each drink. 4.9 stars. Evening only, so not a kid trip.",h:["Closed","5\u201310pm","5\u201310pm","5\u201310pm","5\u201310:30pm","5\u201310:30pm","Closed"]}
+ {i:"seventhhouse",n:"7th House",a:"Downtown",t:"Cocktail lounge, tarot readings and caviar bumps",lat:33.7401887,lng:-84.4088217,g:"ChIJXe3FOKID9YgRKBaOrHSLYiw",w:"",f:"Northside Dr SW. Closed Mon and Sun. Wednesday is steak night. Bartenders write a poem for each drink. 4.9 stars. Evening only, so not a kid trip.",h:["Closed","5\u201310pm","5\u201310pm","5\u201310pm","5\u201310:30pm","5\u201310:30pm","Closed"]},
+
+ {i:"mollysanyour",n:"Molly Sanyour Ceramics",a:"Intown east & south",t:"Clay caf\u00e9, drop-in pottery",lat:33.7294021,lng:-84.4138392,g:"ChIJ-wisC4gD9YgRHX1mIalIQkg",w:"",k:"do",f:"Allene Ave SW. The Clay Caf\u00e9 drop-in launched fall 2026, and the posted hours are just the walk-in windows. Workshops and the 8-week course book separately on her site. 5.0 stars. Good one to do with a kid.",h:["Closed","Closed","Closed","Closed","10am\u201312pm","Closed","12\u20133pm"]},
+
+ {i:"merheadspa",n:"Mer Head Spa",a:"Northeast suburbs",t:"Japanese-style head spa and scalp treatment",lat:34.0472001,lng:-84.1761478,g:"ChIJG7xULomZ9YgRVv638UaiN2c",w:"",k:"do",f:"Johns Creek, 6250 Abbotts Bridge Rd. Closed Mon. 4.9 stars over 400 reviews. Book ahead, and the Ultimate Service is the one people rave about.",h:["Closed","9:30am\u20137:30pm","9:30am\u20137:30pm","9:30am\u20137:30pm","9:30am\u20137:30pm","9am\u20137pm","10am\u20136pm"]},
+
+ {i:"tajspa",n:"Taj Spa by Samar",a:"North & northwest",t:"Tunisian hammam ritual",lat:34.0546878,lng:-84.3343405,g:"ChIJ82rt6R119YgRQYS94TqiwEE",w:"",k:"do",f:"Roswell, 11285 Elkins Rd. 5.0 stars. Authentic hammam, so expect a scrub-down, not a massage. Ask for Samar when you book. Closed Dec 25.",h:["9am\u20138pm","9am\u20138pm","9am\u20138pm","9am\u20138pm","8am\u201310pm","8am\u201310pm","8am\u201310pm"]}
 ];
 
 const AREAS = [
@@ -415,6 +421,13 @@ const HEX = {"West Midtown":"#a6e35f","Midtown":"#ff8fb8","Downtown":"#ffd23f",
   "Northeast suburbs":"#7cc8ff","South of the city":"#7de3c3"};
 
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+/* Sections for the list. Activities is a kind, not a place, so it comes
+   first and its members keep their real area for the map colour. */
+function SECTIONS(){
+  return [{k:"Activities", c:"#ffffff", e:"\u2728", m:p=>p.k==="do"}]
+    .concat(AREAS.map(A=>({k:A.k, c:A.c, e:A.e, m:p=>p.a===A.k && p.k!=="do"})));
+}
 const today = (new Date().getDay() + 6) % 7;
 const KEY = "atl-saved-v1";
 let S = {}, markers = {}, map = null, saveT = null;
@@ -460,11 +473,12 @@ function setBeen(p, on){
 /* ---------- list ---------- */
 function build(){
   const list = $("list"); list.innerHTML = "";
-  AREAS.forEach(A=>{
-    const mine = P.filter(p=>p.a===A.k);
+  SECTIONS().forEach(A=>{
+    const mine = P.filter(A.m);
     if(!mine.length) return;
     const sec = document.createElement("section");
     sec.dataset.area = A.k;
+    sec.dataset.ids = mine.map(p=>p.i).join(",");
     const hd = document.createElement("div"); hd.className = "area";
     const h2 = document.createElement("h2"); h2.style.background = A.c;
     h2.textContent = A.e + " " + A.k;
@@ -487,7 +501,7 @@ function build(){
         '<div class="links"></div></div>';
 
       card.querySelector(".nm").textContent = p.n;
-      card.querySelector(".meta").textContent = p.t;
+      card.querySelector(".meta").textContent = p.k === "do" ? p.t + " \u00b7 " + p.a : p.t;
       card.querySelector(".pills").appendChild(pillFor(p));
       if(p.f){ const f=document.createElement("div"); f.className="flag"; f.textContent=p.f;
                card.querySelector(".txt").appendChild(f); }
@@ -535,7 +549,7 @@ function filter(){
   const openOnly = $("open").getAttribute("aria-pressed") === "true";
   document.querySelectorAll("section[data-area]").forEach(sec=>{
     let shown = 0;
-    P.filter(p=>p.a===sec.dataset.area).forEach(p=>{
+    sec.dataset.ids.split(",").map(id=>P.find(p=>p.i===id)).forEach(p=>{
       const c = $("c-"+p.i);
       const ok = (!q || c.dataset.hay.includes(q)) && !(hide && st(p.i).v) && !(openOnly && shut(p));
       c.style.display = ok ? "" : "none"; if(ok) shown++;
